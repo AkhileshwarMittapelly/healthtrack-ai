@@ -1,0 +1,94 @@
+{
+  "model": "MultinomialNB(alpha=1.0)",
+  "train_rows": 768,
+  "test_rows": 192,
+  "accuracy": 0.9323,
+  "top3_accuracy": 1.0,
+  "per_class": {
+    "Allergic Rhinitis": {
+      "precision": 0.8666666666666667,
+      "recall": 0.8125,
+      "f1-score": 0.8387096774193549,
+      "support": 16.0
+    },
+    "Asthma": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 16.0
+    },
+    "COVID-19": {
+      "precision": 0.9230769230769231,
+      "recall": 0.75,
+      "f1-score": 0.8275862068965517,
+      "support": 16.0
+    },
+    "Common Cold": {
+      "precision": 0.8333333333333334,
+      "recall": 0.9375,
+      "f1-score": 0.8823529411764706,
+      "support": 16.0
+    },
+    "Dengue Fever": {
+      "precision": 1.0,
+      "recall": 0.9375,
+      "f1-score": 0.967741935483871,
+      "support": 16.0
+    },
+    "Gastroenteritis": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 16.0
+    },
+    "Influenza": {
+      "precision": 0.8333333333333334,
+      "recall": 0.9375,
+      "f1-score": 0.8823529411764706,
+      "support": 16.0
+    },
+    "Migraine": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 16.0
+    },
+    "Pneumonia": {
+      "precision": 0.9411764705882353,
+      "recall": 1.0,
+      "f1-score": 0.9696969696969697,
+      "support": 16.0
+    },
+    "Strep Throat": {
+      "precision": 0.8823529411764706,
+      "recall": 0.9375,
+      "f1-score": 0.9090909090909091,
+      "support": 16.0
+    },
+    "Type 2 Diabetes": {
+      "precision": 1.0,
+      "recall": 0.9375,
+      "f1-score": 0.967741935483871,
+      "support": 16.0
+    },
+    "Urinary Tract Infection": {
+      "precision": 0.9375,
+      "recall": 0.9375,
+      "f1-score": 0.9375,
+      "support": 16.0
+    },
+    "accuracy": 0.9322916666666666,
+    "macro avg": {
+      "precision": 0.9347866390145803,
+      "recall": 0.9322916666666666,
+      "f1-score": 0.9318977930353723,
+      "support": 192.0
+    },
+    "weighted avg": {
+      "precision": 0.9347866390145803,
+      "recall": 0.9322916666666666,
+      "f1-score": 0.9318977930353723,
+      "support": 192.0
+    }
+  }
+}

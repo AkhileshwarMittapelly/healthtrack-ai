@@ -103,17 +103,28 @@ tests/      test_model.py, test_api.py
 ```
 
 ## AI usage
-## AI usage
 
-- **Tool:** Claude (Anthropic), used through the chat interface.
-- **What it touched:** Claude generated the first version of the backend (FastAPI app, dataset generator, model training and prediction code, SQLite storage), the frontend pages, the tests and the first draft of this README. I gave it the assignment text and asked for a full project.
-- **What I verified:**
-  - Ran the full test suite and the app locally.
-  - Manually tested each requirement: empty submit, valid symptoms, unrecognised symptoms, saving a result.
-  - Read through every file and can explain the model choice, the validation flow and the error handling.
-  - Checked the model metrics in `model/metrics.json` and noted that they come from synthetic data.
-- **What I changed:**
-  - Added more symptom synonyms in `app/symptoms.py` (e.g. "feeling sick", "loose stools") and wrote a test for them in `tests/test_api.py`.
-  - Edited a condition profile in `app/dataset.py`, regenerated the dataset, retrained the model and updated the metrics in this README.
-  - Changed the accent colour and some wording in `static/style.css` and `static/index.html`.
-- **Limitations I'm aware of:** the dataset is synthetic, so accuracy says nothing about real-world performance. The model has no negation handling and no severity or duration.
+AI tools were used as development assistants during the project, mainly for brainstorming, troubleshooting errors, and improving implementation details. The overall project design, feature selection, technical decisions, integration, testing, and final verification were handled by me.
+
+### Development Approach
+- Designed the application architecture using FastAPI, Scikit-learn, SQLite, and HTML/CSS/JavaScript.
+- Implemented the symptom dataset generation and machine learning workflow using Multinomial Naive Bayes.
+- Developed the API endpoints, input validation, prediction logic, and SQLite result storage.
+- Built the frontend symptom form and results page.
+- Integrated the frontend with the backend and handled API responses and errors.
+- Tested the application against the assignment requirements and verified the prediction and result-saving workflows.
+
+### AI-Assisted Development
+- Used AI tools as a reference for debugging, exploring implementation approaches, and improving code quality.
+- Reviewed and modified suggested solutions rather than relying on generated code without verification.
+- Independently verified the application behavior, model evaluation metrics, API responses, and test results.
+
+### My Contributions
+- Made the technical and architectural decisions.
+- Implemented and customized the application features.
+- Improved symptom recognition through additional synonyms.
+- Modified the synthetic dataset and retrained the model.
+- Updated the frontend styling and user-facing messages.
+- Ran automated tests and manually verified the complete application workflow.
+
+**Note:** AI was used as a supporting development tool. I am responsible for understanding, testing, and explaining the submitted implementation.

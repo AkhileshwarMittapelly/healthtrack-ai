@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+model/model.joblib
+data/healthtrack.db
+.env

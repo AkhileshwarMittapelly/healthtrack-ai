@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HealthTrack AI – Symptom checker</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <h1>What symptoms are you having?</h1>
+  <p class="lede">List your symptoms and see which conditions they most often point to. Use it to prepare for a visit with your healthcare provider.</p>
+
+  <form id="form" novalidate>
+    <label for="symptoms">Symptoms</label>
+    <input id="symptoms" type="text" autocomplete="off" placeholder="fever, cough, sore throat"
+           aria-describedby="hint error" maxlength="1000">
+    <p class="hint" id="hint">Separate symptoms with commas, or pick from the list below.</p>
+    <div class="chips" id="chips" role="group" aria-label="Common symptoms"></div>
+    <div class="error" id="error" role="alert" hidden></div>
+    <button class="primary" id="submit" type="submit">Check symptoms</button>
+  </form>
+
+  <p class="note">HealthTrack AI is a demo trained on mock data. It is not medical advice. If you think you have an emergency, contact your local emergency number.</p>
+</main>
+
+<script>
+const form = document.getElementById("form");
+const input = document.getElementById("symptoms");
+const errorBox = document.getElementById("error");
+const chipsBox = document.getElementById("chips");
+const submit = document.getElementById("submit");
+
+const parse = () => input.value.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+const label = key => key.replace(/_/g, " ");
+
+function showError(msg) { errorBox.textContent = msg; errorBox.hidden = false; }
+function clearError() { errorBox.hidden = true; errorBox.textContent = ""; }
+
+function syncChips() {
+  const current = parse().map(s => s.toLowerCase());
+  chipsBox.querySelectorAll(".chip").forEach(c =>
+    c.setAttribute("aria-pressed", String(current.includes(c.textContent))));
+}
+
+function toggle(name) {
+  const items = parse();
+  const i = items.findIndex(s => s.toLowerCase() === name);
+  if (i >= 0) items.splice(i, 1); else items.push(name);
+  input.value = items.join(", ");
+  clearError(); syncChips();
+}
+
+async function loadChips() {
+  try {
+    const res = await fetch("/api/symptoms");
+    if (!res.ok) return;
+    const { symptoms } = await res.json();
+    symptoms.map(label).forEach(name => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.textContent = name;
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", () => toggle(name));
+      chipsBox.appendChild(b);
+    });
+  } catch { /* suggestions are optional; the text box still works */ }
+}
+
+input.addEventListener("input", () => { clearError(); syncChips(); });
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  clearError();
+  const symptoms = parse();
+  if (symptoms.length === 0) { showError("Please enter at least one symptom"); input.focus(); return; }
+
+  submit.disabled = true; submit.textContent = "Checking…";
+  try {
+    const res = await fetch("/api/predict", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ symptoms }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      showError(typeof data.detail === "string" ? data.detail : "Unable to predict conditions at this time");
+      return;
+    }
+    sessionStorage.setItem("healthtrack:last", JSON.stringify(data));
+    window.location.href = "/results";
+  } catch {
+    showError("Unable to predict conditions at this time");
+  } finally {
+    submit.disabled = false; submit.textContent = "Check symptoms";
+  }
+});
+
+loadChips();
+</script>
+</body>
+</html>

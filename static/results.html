@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HealthTrack AI – Results</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <h1>Possible conditions</h1>
+  <p class="tags" id="tags"></p>
+
+  <ol class="results" id="list"></ol>
+  <p class="hint" id="unrecognized" hidden></p>
+
+  <div class="actions">
+    <button class="secondary" id="save" type="button">Save results</button>
+    <a class="button" href="/">Check other symptoms</a>
+  </div>
+  <p class="status" id="status" role="status" hidden></p>
+  <div class="error" id="error" role="alert" hidden></div>
+
+  <p class="note" id="disclaimer"></p>
+</main>
+
+<script>
+const data = JSON.parse(sessionStorage.getItem("healthtrack:last") || "null");
+if (!data || !Array.isArray(data.predictions)) { window.location.replace("/"); }
+
+const label = key => key.replace(/_/g, " ");
+const list = document.getElementById("list");
+const status = document.getElementById("status");
+const errorBox = document.getElementById("error");
+const saveBtn = document.getElementById("save");
+
+if (data) {
+  document.getElementById("tags").textContent = "Based on: " + data.recognized.map(label).join(", ");
+  document.getElementById("disclaimer").textContent = data.disclaimer;
+  // textContent only: never inject server or user text as HTML.
+  data.predictions.forEach(p => {
+    const pct = Math.round(p.confidence * 1000) / 10;
+    const li = document.createElement("li");
+    const row = document.createElement("div"); row.className = "row";
+    const name = document.createElement("span"); name.className = "name"; name.textContent = p.condition;
+    const val = document.createElement("span"); val.className = "pct"; val.textContent = pct + "%";
+    row.append(name, val);
+    const meter = document.createElement("div"); meter.className = "meter";
+    meter.setAttribute("role", "img"); meter.setAttribute("aria-label", `${p.condition}: ${pct}% confidence`);
+    const fill = document.createElement("span"); fill.style.width = pct + "%";
+    meter.appendChild(fill);
+    li.append(row, meter); list.appendChild(li);
+  });
+  if (data.unrecognized.length) {
+    const u = document.getElementById("unrecognized");
+    u.textContent = "Not recognised and ignored: " + data.unrecognized.join(", ");
+    u.hidden = false;
+  }
+}
+
+saveBtn.addEventListener("click", async () => {
+  errorBox.hidden = true; status.hidden = true; saveBtn.disabled = true;
+  try {
+    const res = await fetch("/api/results", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ symptoms: data.recognized }),
+    });
+    if (!res.ok) throw new Error();
+    const { id } = await res.json();
+    status.textContent = `Saved as result #${id}.`; status.hidden = false;
+  } catch {
+    errorBox.textContent = "Could not save results. Please try again."; errorBox.hidden = false;
+    saveBtn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
